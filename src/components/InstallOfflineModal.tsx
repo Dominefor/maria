@@ -1,27 +1,124 @@
-import {CheckCircle2, Download, Share, Smartphone, Wifi, WifiOff, X} from 'lucide-react';
+import {
+  CheckCircle2,
+  Compass,
+  Copy,
+  Download,
+  Share,
+  Smartphone,
+  Upload,
+  Wifi,
+  WifiOff,
+  X,
+} from 'lucide-react';
+import {useState} from 'react';
+import type {StudyProgress} from '../types/study';
+import {exportProgressJson, importProgressJson} from '../utils/quizEngine';
 
 interface InstallOfflineModalProps {
   open: boolean;
   onClose: () => void;
+  onRestartOnboarding: () => void;
   isIOS: boolean;
   isInstalled: boolean;
   canPromptNativeInstall: boolean;
   onNativeInstall: () => Promise<boolean>;
   isOnline: boolean;
   offlineReady: boolean;
+  progress: StudyProgress;
+  onImportProgress: (next: StudyProgress) => void;
 }
 
 export function InstallOfflineModal({
   open,
   onClose,
+  onRestartOnboarding,
   isIOS,
   isInstalled,
   canPromptNativeInstall,
   onNativeInstall,
   isOnline,
   offlineReady,
+  progress,
+  onImportProgress,
 }: InstallOfflineModalProps) {
+  const [importText, setImportText] = useState('');
+  const [backupMessage, setBackupMessage] = useState<{
+    kind: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+
   if (!open) return null;
+
+  const handleCopyBackup = async () => {
+    const json = exportProgressJson(progress);
+    try {
+      await navigator.clipboard.writeText(json);
+      setBackupMessage({
+        kind: 'ok',
+        text: 'Код прогресса скопирован в буфер обмена — можно сохранить в «Заметках» на iPhone.',
+      });
+    } catch {
+      setImportText(json);
+      setBackupMessage({
+        kind: 'ok',
+        text: 'Код показан в поле ниже — выделите и скопируйте его.',
+      });
+    }
+  };
+
+  const handleDownloadBackup = () => {
+    const json = exportProgressJson(progress);
+    const blob = new Blob([json], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fedyukovich-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackupMessage({
+      kind: 'ok',
+      text: 'Файл резервной копии сохранен на устройство.',
+    });
+  };
+
+  const handleRestoreFromText = () => {
+    const parsed = importProgressJson(importText.trim());
+    if (!parsed) {
+      setBackupMessage({
+        kind: 'err',
+        text: 'Не удалось прочитать резервную копию. Проверьте, что вставлен полный JSON.',
+      });
+      return;
+    }
+    onImportProgress(parsed);
+    setImportText('');
+    setBackupMessage({
+      kind: 'ok',
+      text: `Прогресс восстановлен: пройдено тем — ${parsed.completedTopicIds.length}, усвоено вопросов — ${parsed.masteredQuestionIds.length}.`,
+    });
+  };
+
+  const handleFileUpload = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === 'string' ? reader.result : '';
+      const parsed = importProgressJson(content);
+      if (!parsed) {
+        setBackupMessage({
+          kind: 'err',
+          text: 'Файл не содержит корректной резервной копии прогресса.',
+        });
+        return;
+      }
+      onImportProgress(parsed);
+      setBackupMessage({
+        kind: 'ok',
+        text: `Прогресс загружен из файла: тем — ${parsed.completedTopicIds.length}, усвоено — ${parsed.masteredQuestionIds.length}.`,
+      });
+    };
+    reader.readAsText(file);
+  };
 
   return (
     <div
@@ -43,10 +140,11 @@ export function InstallOfflineModal({
               id="offline-modal-title"
               className="text-xl font-semibold text-slate-900 dark:text-slate-100"
             >
-              На экран iPhone и офлайн-доступ
+              Меню и параметры
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Все конспекты, шпаргалки, 27 схем из учебника и тесты кэшируются на устройстве.
+              Установка на экран iPhone, офлайн-статус, резервная копия прогресса и повторный обзор
+              возможностей.
             </p>
           </div>
           <button
@@ -95,6 +193,25 @@ export function InstallOfflineModal({
           </div>
         </div>
 
+        <div className="mt-4 rounded-2xl border border-stone-200 dark:border-slate-800 bg-[#FAF7F2] dark:bg-slate-950/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm flex items-center gap-2">
+              <Compass className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+              Краткий тур по разделам
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Показывает с подсветкой, где находятся конспекты, шпаргалки, атлас и тренажеры.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onRestartOnboarding}
+            className="min-h-[44px] px-4 rounded-xl border border-teal-700/30 dark:border-teal-500/40 bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs font-semibold shrink-0 transition-colors"
+          >
+            Пройти тур заново
+          </button>
+        </div>
+
         {canPromptNativeInstall && !isInstalled && (
           <button
             type="button"
@@ -133,17 +250,97 @@ export function InstallOfflineModal({
                 3.
               </span>
               <span>
-                Выберите <strong>«На экран „Домой“»</strong> → нажмите <strong>«Добавить»</strong>. После
-                первого открытия пособие будет открываться без интернета.
+                Выберите <strong>«На экран „Домой“»</strong> → нажмите <strong>«Добавить»</strong>.
+                После первого открытия пособие будет открываться без интернета.
               </span>
             </li>
           </ol>
         </div>
 
+        {/* Progress Backup & Restore */}
+        <div className="mt-5 rounded-2xl border border-stone-200 dark:border-slate-800 bg-[#FAF7F2] dark:bg-slate-950/70 p-4 space-y-3">
+          <div>
+            <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">
+              Резервная копия прогресса
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Сохраните пройденные темы, закладки и интервальное повторение на случай очистки Safari
+              или смены iPhone.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadBackup}
+              className="min-h-[44px] px-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center justify-center gap-1.5"
+            >
+              <Download className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+              Скачать файл (.json)
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopyBackup()}
+              className="min-h-[44px] px-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center justify-center gap-1.5"
+            >
+              <Copy className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+              Скопировать код
+            </button>
+          </div>
+
+          <div className="pt-2 border-t border-stone-200 dark:border-slate-800 space-y-2">
+            <label
+              htmlFor="backup-restore-input"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
+              Восстановить из кода или файла:
+            </label>
+            <textarea
+              id="backup-restore-input"
+              rows={2}
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder="Вставьте скопированный JSON-код сюда..."
+              className="w-full rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/40"
+            />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={!importText.trim()}
+                onClick={handleRestoreFromText}
+                className="min-h-[40px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-45 text-white text-xs font-medium inline-flex items-center gap-1.5"
+              >
+                Восстановить из текста
+              </button>
+              <label className="min-h-[40px] px-3.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-stone-100 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                Загрузить файл
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  className="sr-only"
+                  onChange={(e) => handleFileUpload(e.target.files?.[0])}
+                />
+              </label>
+            </div>
+          </div>
+
+          {backupMessage && (
+            <div
+              className={`text-xs rounded-xl px-3 py-2 ${
+                backupMessage.kind === 'ok'
+                  ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
+                  : 'bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200'
+              }`}
+            >
+              {backupMessage.text}
+            </div>
+          )}
+        </div>
+
         <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-          Источник материалов: учебник Н. И. Федюковича «Анатомия и физиология человека» (по
-          приложенному изданию для медицинских колледжей и училищ), включая схемы, таблицы 1–6 и
-          Приложение 1.
+          Источники материалов: учебники Н. И. Федюковича «Анатомия и физиология человека» (2003) и
+          «Внутренние болезни» (2011), включая схемы, таблицы и Приложения 1–2.
         </p>
       </div>
     </div>

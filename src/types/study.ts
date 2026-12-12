@@ -25,7 +25,7 @@ export type TopicId =
   | 'path_allergy'
   | 'path_radiation';
 
-export type QuestionMode = 'choice' | 'flashcard' | 'image';
+export type QuestionMode = 'choice' | 'flashcard' | 'image' | 'hotspot' | 'match' | 'order';
 
 export type AppTab = 'notes' | 'cheatsheets' | 'atlas' | 'quiz';
 
@@ -73,6 +73,23 @@ export interface DiagramLabel {
   partGroup?: string;
 }
 
+export interface DiagramHotspot {
+  num: string;
+  x: number;
+  y: number;
+}
+
+export interface DiagramComparison {
+  id: string;
+  title: string;
+  subtitle: string;
+  normalDiagramId: string;
+  pathologyDiagramId: string;
+  normalSummary: string;
+  pathologySummary: string;
+  sourceRef: string;
+}
+
 export interface TextbookDiagram {
   id: string;
   course?: CourseId;
@@ -83,6 +100,12 @@ export interface TextbookDiagram {
   imagePath: string;
   note?: string;
   labels: DiagramLabel[];
+}
+
+export interface MatchPair {
+  id: string;
+  left: string;
+  right: string;
 }
 
 export interface QuizQuestion {
@@ -97,6 +120,9 @@ export interface QuizQuestion {
   explanation: string;
   diagramId?: string;
   targetNumber?: string;
+  hotspotTargets?: DiagramHotspot[];
+  pairs?: MatchPair[];
+  orderSteps?: string[];
   sourceRef: string;
 }
 
@@ -109,12 +135,24 @@ export interface QuizHistoryEntry {
   topicIds: TopicId[];
 }
 
+export interface SrsCardState {
+  box: 1 | 2 | 3 | 4;
+  nextReviewAt: number;
+  seen: number;
+  correct: number;
+}
+
 export interface StudyProgress {
   completedTopicIds: TopicId[];
   excludedTopicIds: TopicId[];
   masteredQuestionIds: string[];
   reviewQueueQuestionIds: string[];
   quizHistory: QuizHistoryEntry[];
+  srsByQuestionId?: Record<string, SrsCardState>;
+  topicStats?: Record<string, {answered: number; correct: number}>;
+  bookmarkedNoteKeys?: string[];
+  bookmarkedCheatSheetIds?: string[];
+  bookmarkedQuestionIds?: string[];
 }
 
 export interface QuizConfig {

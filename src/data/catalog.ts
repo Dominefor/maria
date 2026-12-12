@@ -1,5 +1,6 @@
 import {CHEAT_SHEETS} from './cheatSheets';
 import {TEXTBOOK_DIAGRAMS} from './diagrams';
+import {INTERACTIVE_QUESTIONS} from './interactiveQuestions';
 import {PATHOLOGY_CHEAT_SHEETS} from './pathologyCheatSheets';
 import {PATHOLOGY_DIAGRAMS} from './pathologyDiagrams';
 import {PATHOLOGY_QUESTIONS} from './pathologyQuestions';
@@ -27,7 +28,7 @@ export const COURSES: Record<CourseId, CourseMeta> = {
     id: 'anatomy',
     title: 'Анатомия и физиология человека',
     shortTitle: 'Анатомия',
-    textbookLabel: 'Н. И. Федюкович «Анатомия и физиология человека» (2020)',
+    textbookLabel: 'Н. И. Федюкович «Анатомия и физиология человека» (2003)',
     subtitle: 'Пройденный курс (1 сессия)',
   },
   pathology: {
@@ -57,6 +58,7 @@ export const ALL_DIAGRAMS: TextbookDiagram[] = [
 export const ALL_QUESTIONS: QuizQuestion[] = [
   ...QUIZ_QUESTIONS.map((q) => ({...q, course: 'anatomy' as const})),
   ...PATHOLOGY_QUESTIONS.map((q) => ({...q, course: 'pathology' as const})),
+  ...INTERACTIVE_QUESTIONS,
 ];
 
 export function getCourseTopics(course: CourseId): TopicSection[] {

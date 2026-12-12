@@ -1,4 +1,4 @@
-import {Eye, EyeOff, Search} from 'lucide-react';
+import {Bookmark, Eye, EyeOff, Link2, Search} from 'lucide-react';
 import {useMemo, useState} from 'react';
 import type {CheatSheetGroup, TopicId, TopicSection} from '../types/study';
 
@@ -6,29 +6,47 @@ interface CheatSheetsViewProps {
   cheatSheets: CheatSheetGroup[];
   topics: TopicSection[];
   initialTopicFilter: TopicId | 'all';
+  bookmarkedIds: string[];
+  drillMap: Record<string, string>;
   onChangeTopicFilter: (id: TopicId | 'all') => void;
+  onToggleBookmark: (id: string) => void;
+  onLaunchDrill: (questionId: string) => void;
 }
 
 export function CheatSheetsView({
   cheatSheets,
   topics,
   initialTopicFilter,
+  bookmarkedIds,
+  drillMap,
   onChangeTopicFilter,
+  onToggleBookmark,
+  onLaunchDrill,
 }: CheatSheetsViewProps) {
   const [search, setSearch] = useState('');
   const [selfTestMask, setSelfTestMask] = useState(false);
+  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [revealedCells, setRevealedCells] = useState<Record<string, boolean>>({});
 
   const topicLookup = useMemo(() => new Map(topics.map((t) => [t.id, t])), [topics]);
+  const bookmarkedSet = useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
 
   const availableTopics = useMemo(() => {
     const ids = new Set(cheatSheets.map((c) => c.topicId));
     return topics.filter((t) => ids.has(t.id));
   }, [cheatSheets, topics]);
 
+  const courseBookmarkedCount = useMemo(
+    () => cheatSheets.filter((c) => bookmarkedSet.has(c.id)).length,
+    [cheatSheets, bookmarkedSet]
+  );
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return cheatSheets.filter((group) => {
+      if (onlyBookmarked && !bookmarkedSet.has(group.id)) {
+        return false;
+      }
       if (initialTopicFilter !== 'all' && group.topicId !== initialTopicFilter) {
         return false;
       }
@@ -46,7 +64,7 @@ export function CheatSheetsView({
         ) ?? false;
       return inMeta || inRows || inItems;
     });
-  }, [cheatSheets, initialTopicFilter, search]);
+  }, [cheatSheets, initialTopicFilter, onlyBookmarked, bookmarkedSet, search]);
 
   const toggleReveal = (key: string) => {
     setRevealedCells((prev) => ({...prev, [key]: !prev[key]}));
@@ -88,22 +106,40 @@ export function CheatSheetsView({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => onChangeTopicFilter('all')}
+          onClick={() => {
+            setOnlyBookmarked(false);
+            onChangeTopicFilter('all');
+          }}
           className={`min-h-[40px] px-3.5 rounded-xl text-sm font-medium transition-colors border ${
-            initialTopicFilter === 'all'
+            initialTopicFilter === 'all' && !onlyBookmarked
               ? 'bg-slate-900 text-white border-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:border-slate-100'
               : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-100 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800'
           }`}
         >
           Все справочники ({cheatSheets.length})
         </button>
+        <button
+          type="button"
+          onClick={() => setOnlyBookmarked((v) => !v)}
+          className={`min-h-[40px] px-3.5 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 transition-colors border ${
+            onlyBookmarked
+              ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-amber-950/40 dark:border-amber-700 dark:text-amber-200'
+              : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-100 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800'
+          }`}
+        >
+          <Bookmark className="w-3.5 h-3.5" />
+          Избранные ({courseBookmarkedCount})
+        </button>
         {availableTopics.map((topic) => (
           <button
             key={topic.id}
             type="button"
-            onClick={() => onChangeTopicFilter(topic.id)}
+            onClick={() => {
+              setOnlyBookmarked(false);
+              onChangeTopicFilter(topic.id);
+            }}
             className={`min-h-[40px] px-3.5 rounded-xl text-sm font-medium transition-colors border ${
-              initialTopicFilter === topic.id
+              initialTopicFilter === topic.id && !onlyBookmarked
                 ? 'bg-teal-700 text-white border-teal-700'
                 : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-100 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800'
             }`}
@@ -117,23 +153,55 @@ export function CheatSheetsView({
       <div className="space-y-6">
         {filtered.map((group) => {
           const topic = topicLookup.get(group.topicId);
+          const isStarred = bookmarkedSet.has(group.id);
+          const linkedDrillId = drillMap[group.id];
           return (
             <section
               key={group.id}
               className="rounded-3xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 sm:p-6 shadow-sm"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-stone-200 dark:border-slate-800">
-                <div>
-                  <h2 className="font-serif-editorial text-xl font-semibold text-slate-900 dark:text-slate-50">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-stone-200 dark:border-slate-800">
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
+                    {topic?.shortTitle} · {group.pagesRef}
+                  </div>
+                  <h2 className="mt-0.5 font-serif-editorial text-xl font-semibold text-slate-900 dark:text-slate-50">
                     {group.title}
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
                     {group.subtitle}
                   </p>
                 </div>
-                <span className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
-                  {topic?.shortTitle} · {group.pagesRef}
-                </span>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {linkedDrillId && (
+                    <button
+                      type="button"
+                      onClick={() => onLaunchDrill(linkedDrillId)}
+                      className="min-h-[40px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                    >
+                      <Link2 className="w-3.5 h-3.5" />
+                      Тренировать в парах →
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onToggleBookmark(group.id)}
+                    aria-label={
+                      isStarred
+                        ? `Убрать шпаргалку «${group.title}» из избранного`
+                        : `Сохранить шпаргалку «${group.title}» в избранное`
+                    }
+                    title={isStarred ? 'В избранном' : 'В избранное'}
+                    className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border transition-colors ${
+                      isStarred
+                        ? 'bg-amber-50 border-amber-300 text-amber-600 dark:bg-amber-950/40 dark:border-amber-700 dark:text-amber-400'
+                        : 'border-stone-200 text-slate-400 hover:text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:hover:text-slate-200 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <Bookmark className={`w-4 h-4 ${isStarred ? 'fill-current' : ''}`} />
+                  </button>
+                </div>
               </div>
 
               {group.kind === 'table' && group.columns && group.rows && (
