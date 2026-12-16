@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Bookmark,
   BookOpen,
   CheckCircle2,
@@ -12,10 +13,11 @@ import {
   Search,
 } from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import type {StudyProgress, TopicId, TopicSection} from '../types/study';
+import type {CourseId, StudyProgress, TopicId, TopicSection} from '../types/study';
 
 interface NotesViewProps {
   topics: TopicSection[];
+  allTopics: TopicSection[];
   progress: StudyProgress;
   externalTopicJump?: {topicId: TopicId; seq: number} | null;
   onToggleTopicCompleted: (topicId: TopicId) => void;
@@ -24,6 +26,7 @@ interface NotesViewProps {
   onJumpToCheatSheets: (topicId: TopicId) => void;
   onJumpToAtlas: (topicId: TopicId) => void;
   onStartTopicQuiz: (topicId: TopicId) => void;
+  onJumpToRelatedTopic: (course: CourseId, topicId: TopicId) => void;
 }
 
 const CLOZE_TOKEN_REGEX =
@@ -54,6 +57,7 @@ function splitClozeSegments(sentence: string): BulletSegment[] {
 
 export function NotesView({
   topics,
+  allTopics,
   progress,
   externalTopicJump,
   onToggleTopicCompleted,
@@ -62,6 +66,7 @@ export function NotesView({
   onJumpToCheatSheets,
   onJumpToAtlas,
   onStartTopicQuiz,
+  onJumpToRelatedTopic,
 }: NotesViewProps) {
   const [selectedId, setSelectedId] = useState<TopicId>(topics[0].id);
   const [search, setSearch] = useState('');
@@ -124,6 +129,16 @@ export function NotesView({
   const courseCompletedCount = useMemo(
     () => topics.filter((t) => progress.completedTopicIds.includes(t.id)).length,
     [topics, progress.completedTopicIds]
+  );
+
+  const topicById = useMemo(() => new Map(allTopics.map((t) => [t.id, t])), [allTopics]);
+
+  const relatedTopics = useMemo(
+    () =>
+      (activeTopic.relatedTopicIds ?? [])
+        .map((id) => topicById.get(id))
+        .filter((t): t is TopicSection => Boolean(t)),
+    [activeTopic.relatedTopicIds, topicById]
   );
 
   const isCompleted = progress.completedTopicIds.includes(activeTopic.id);
@@ -537,6 +552,35 @@ export function NotesView({
               <p className="mt-1.5 text-sm leading-relaxed text-teal-950/90 dark:text-teal-100/90">
                 {activeTopic.pathologyBridge}
               </p>
+
+              {relatedTopics.length > 0 && (
+                <div className="mt-3.5 pt-3 border-t border-teal-200/70 dark:border-teal-800/60">
+                  <div className="text-xs font-medium text-teal-800 dark:text-teal-300 mb-2">
+                    {activeTopic.course === 'pathology'
+                      ? 'Повторить базу в учебнике «Анатомия и физиология»:'
+                      : 'Перейти сразу к связанным разделам в учебнике «Внутренние болезни»:'}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {relatedTopics.map((rel) => {
+                      const targetCourse = rel.course ?? 'anatomy';
+                      return (
+                        <button
+                          key={rel.id}
+                          type="button"
+                          onClick={() => onJumpToRelatedTopic(targetCourse, rel.id)}
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-teal-300/80 dark:border-teal-700/80 text-teal-900 dark:text-teal-100 hover:bg-teal-700 hover:text-white hover:border-teal-700 dark:hover:bg-teal-600 dark:hover:text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition-colors shadow-xs"
+                        >
+                          <span>
+                            {targetCourse === 'pathology' ? 'Патология' : 'Анатомия'} · Раздел{' '}
+                            {rel.order}. {rel.shortTitle}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </section>
 
             {/* Quick actions for this topic */}

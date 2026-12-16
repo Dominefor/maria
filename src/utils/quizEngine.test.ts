@@ -119,6 +119,32 @@ test('data integrity: all questions across Anatomy and Pathology are unique, val
 
   for (const d of ALL_DIAGRAMS) {
     assert.ok(coveredDiagrams.has(d.id), `Diagram ${d.id} has no quiz question`);
+    const hotspots = DIAGRAM_HOTSPOTS[d.id];
+    assert.ok(hotspots && hotspots.length >= 2, `Diagram ${d.id} must have interactive hotspots in Atlas`);
+    for (const spot of hotspots) {
+      assert.ok(spot.x >= 0 && spot.x <= 100 && spot.y >= 0 && spot.y <= 100, `Out-of-bounds hotspot on ${d.id}`);
+      assert.ok(
+        d.labels.some((l) => l.num === spot.num),
+        `Hotspot label "${spot.num}" missing in ${d.id}`
+      );
+    }
+  }
+
+  const topicMap = new Map(ALL_TOPICS.map((t) => [t.id, t]));
+  for (const topic of ALL_TOPICS) {
+    assert.ok(
+      topic.relatedTopicIds && topic.relatedTopicIds.length >= 1,
+      `Topic ${topic.id} should link to related topics in the other textbook`
+    );
+    for (const relId of topic.relatedTopicIds) {
+      const target = topicMap.get(relId);
+      assert.ok(target, `Related topic ${relId} not found for ${topic.id}`);
+      assert.notEqual(
+        target.course ?? 'anatomy',
+        topic.course ?? 'anatomy',
+        `Related topic ${relId} for ${topic.id} must belong to the opposite course`
+      );
+    }
   }
 
   for (const [diagId, spots] of Object.entries(DIAGRAM_HOTSPOTS)) {

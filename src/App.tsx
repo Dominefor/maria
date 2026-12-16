@@ -475,6 +475,7 @@ export default function App() {
             <NotesView
               key={activeCourse}
               topics={courseTopics}
+              allTopics={ALL_TOPICS}
               progress={progress}
               externalTopicJump={externalTopicJump}
               onToggleTopicCompleted={handleToggleTopicCompleted}
@@ -483,6 +484,17 @@ export default function App() {
               onJumpToCheatSheets={handleJumpToCheatSheets}
               onJumpToAtlas={handleJumpToAtlas}
               onStartTopicQuiz={handleStartTopicQuiz}
+              onJumpToRelatedTopic={(targetCourse, targetTopicId) => {
+                setActiveCourse(targetCourse);
+                setCheatFilter('all');
+                setAtlasFilter('all');
+                setExternalTopicJump((prev) => ({
+                  topicId: targetTopicId,
+                  seq: (prev?.seq ?? 0) + 1,
+                }));
+                setActiveTab('notes');
+                window.scrollTo({top: 0, behavior: 'smooth'});
+              }}
             />
           )}
 

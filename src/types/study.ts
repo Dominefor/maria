@@ -45,6 +45,7 @@ export interface TopicSection {
   summaryLead: string;
   keyPoints: SummaryBlock[];
   pathologyBridge: string;
+  relatedTopicIds?: TopicId[];
 }
 
 export interface CheatSheetItem {

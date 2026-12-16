@@ -459,8 +459,9 @@ export function AtlasView({
                   className="block max-h-[540px] w-auto max-w-full h-auto object-contain select-none cursor-zoom-in"
                 />
                 {showPins &&
-                  currentHotspots.map((spot) => {
+                  currentHotspots.map((spot, idx) => {
                     const isFocused = activePinNum === spot.num;
+                    const shortPinText = spot.num.length > 5 ? String(idx + 1) : spot.num;
                     return (
                       <button
                         key={spot.num}
@@ -469,15 +470,16 @@ export function AtlasView({
                           e.stopPropagation();
                           handleSelectPin(spot.num);
                         }}
+                        title={spot.num}
                         aria-label={`Обозначение ${spot.num}`}
                         style={{left: `${spot.x}%`, top: `${spot.y}%`}}
-                        className={`absolute -translate-x-1/2 -translate-y-1/2 min-w-[26px] h-[26px] px-1.5 rounded-full font-mono-tabular text-[11px] font-bold border shadow-md transition-transform flex items-center justify-center ${
+                        className={`absolute -translate-x-1/2 -translate-y-1/2 min-w-[24px] h-[24px] px-1 rounded-full font-mono-tabular text-[11px] font-bold border shadow-md transition-transform flex items-center justify-center ${
                           isFocused
                             ? 'bg-teal-700 text-white border-white scale-125 ring-4 ring-teal-500/40 z-20'
                             : 'bg-white/95 text-teal-900 border-teal-700 hover:scale-115 hover:bg-teal-700 hover:text-white z-10'
                         }`}
                       >
-                        {spot.num}
+                        {shortPinText}
                       </button>
                     );
                   })}

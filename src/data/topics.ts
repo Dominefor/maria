@@ -48,6 +48,7 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии человека: знание лейкоцитарной формулы, СОЭ (1–10 мм/ч у м., 2–15 мм/ч у ж.) и белков плазмы (альбумины 4 %, глобулины 2,8 %, фибриноген 0,4 %) — база для понимания воспаления, анемий, отеков и нарушений гемостаза.',
+    relatedTopicIds: ['path_hematology', 'path_allergy', 'path_radiation'],
   },
   {
     id: 'osteology',
@@ -94,6 +95,7 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии: строение гиалинового хряща, синовиальной оболочки и дисков поясничного отдела помогает понимать артриты, артрозы, межпозвоночные грыжи и переломы (например, шейки бедра).',
+    relatedTopicIds: ['path_musculoskeletal'],
   },
   {
     id: 'myology',
@@ -131,6 +133,7 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии: «слабые места» стенки живота (паховый канал, пупочное кольцо, белая линия) объясняют образование грыж, а тонус мышц-антагонистов — контрактуры и мышечные дистрофии.',
+    relatedTopicIds: ['path_musculoskeletal', 'path_diagnostics'],
   },
   {
     id: 'digestive',
@@ -168,6 +171,7 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии: pH желудочного сока, строение слизистой и пути оттока желчи — основа для изучения гастритов, язвенной болезни, холецистита, панкреатита и механической желтухи.',
+    relatedTopicIds: ['path_digestive', 'path_radiation'],
   },
   {
     id: 'respiratory',
@@ -205,6 +209,7 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии: отрицательное плевральное давление объясняет пневмоторакс и гидроторакс; особенности правого главного бронха — частую локализацию инородных тел и правосторонних пневмоний.',
+    relatedTopicIds: ['path_respiratory', 'path_diagnostics', 'path_allergy'],
   },
   {
     id: 'urinary_repro',
@@ -240,6 +245,7 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии: 3 слоя клубочкового фильтра и реабсорбция — ключ к пониманию протеинурии, гематурии и почечных отеков; короткая женская уретра и косой ход мочеточников — к циститам и пиелонефритам.',
+    relatedTopicIds: ['path_renal', 'path_diagnostics'],
   },
   {
     id: 'metabolism_endocrine',
@@ -271,6 +277,7 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии: гипо- и гиперфункция эндокринных желез прямо дает клиническую картину сахарного диабета, тиреотоксикоза/микседемы, гигантизма/акромегалии, болезни Аддисона и синдрома Иценко–Кушинга.',
+    relatedTopicIds: ['path_endocrine'],
   },
   {
     id: 'cardiovascular',
@@ -308,6 +315,7 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии: коронарное кровоснабжение миокарда и клапанный аппарат — фундамент для разбора ИБС, инфаркта миокарда, пороков сердца, артериальной гипертензии и сердечной недостаточности.',
+    relatedTopicIds: ['path_cardiovascular', 'path_diagnostics'],
   },
   {
     id: 'nervous',
@@ -344,6 +352,7 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии: локализация центров коры, пирамидный путь (перекрест в пирамидах продолговатого мозга) и ликвородинамика объясняют клинику инсультов, парезов, гидроцефалии и менингитов.',
+    relatedTopicIds: ['path_diagnostics', 'path_endocrine'],
   },
   {
     id: 'sensory',
@@ -380,5 +389,6 @@ export const TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Для патологии: связь барабанной полости с носоглоткой через слуховую трубу объясняет развитие средних отитов при рините и ангине, а нарушения оттока водянистой влаги глаза — повышение внутриглазного давления (глаукому).',
+    relatedTopicIds: ['path_allergy', 'path_endocrine'],
   },
 ];

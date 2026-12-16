@@ -41,6 +41,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию и физиологию (раздел 1): понимание гомеостаза и реактивности тканей помогает отличать норму от защитной или патологической реакции организма.',
+    relatedTopicIds: ['intro_tissues'],
   },
   {
     id: 'path_diagnostics',
@@ -81,6 +82,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию (грудная клетка, легкие, сердце): знание проекции ребер, долей легких и клапанов (рис. 80, 87, 88) нужно для точной постановки электродов ЭКГ и аускультации.',
+    relatedTopicIds: ['respiratory', 'cardiovascular', 'urinary_repro'],
   },
   {
     id: 'path_respiratory',
@@ -121,6 +123,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию (рис. 79, 80): правый главный бронх шире и короче левого, а правое легкое имеет 3 доли против 2 у левого — отсюда частая локализация аспирационных абсцессов и пневмоний.',
+    relatedTopicIds: ['respiratory'],
   },
   {
     id: 'path_cardiovascular',
@@ -161,6 +164,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию (рис. 87, 88): знание левых и правых камер сердца, венечных артерий и клапанного аппарата объясняет разницу между левожелудочковым отеком легких и правожелудочковыми отеками на ногах.',
+    relatedTopicIds: ['cardiovascular'],
   },
   {
     id: 'path_digestive',
@@ -199,6 +203,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию (рис. 75, 76, 78): отделы желудка (малая кривизна — частая зона язв и рака), луковица ДПК и общий желчный проток вместе с протоком поджелудочной железы.',
+    relatedTopicIds: ['digestive'],
   },
   {
     id: 'path_renal',
@@ -237,6 +242,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию (рис. 82, 83): фильтрация в клубочке (нарушается при гломерулонефрите) против канальцев, чашечек и лоханки (поражаются при пиелонефрите и камнях).',
+    relatedTopicIds: ['urinary_repro'],
   },
   {
     id: 'path_hematology',
@@ -269,6 +275,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию и кровь (раздел 1): красный костный мозг, продолжительность жизни эритроцитов (~120 дней), тромбоцитарный и коагуляционный гемостаз.',
+    relatedTopicIds: ['intro_tissues'],
   },
   {
     id: 'path_endocrine',
@@ -302,6 +309,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию (рис. 86): гипоталамо-гипофизарная регуляция (ТТГ -> щитовидная железа) и островки Лангерганса поджелудочной железы (β-клетки -> инсулин).',
+    relatedTopicIds: ['metabolism_endocrine'],
   },
   {
     id: 'path_musculoskeletal',
@@ -333,6 +341,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию суставов и кисти (рис. 43, 51): отличие гиалинового хряща (первичная мишень остеоартроза) от синовиальной оболочки (мишень синовита при РА).',
+    relatedTopicIds: ['osteology', 'myology'],
   },
   {
     id: 'path_allergy',
@@ -364,6 +373,7 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на физиологию крови и дыхания: тучные клетки с гистамином вызывают резкое расширение капилляров и повышение их проницаемости (падение АД и отек гортани).',
+    relatedTopicIds: ['intro_tissues', 'respiratory', 'sensory'],
   },
   {
     id: 'path_radiation',
@@ -396,5 +406,6 @@ export const PATHOLOGY_TOPICS: TopicSection[] = [
     ],
     pathologyBridge:
       'Опора на анатомию тканей: быстрее всего от радиации страдают активно делящиеся клетки (красный костный мозг, эпителий кишечника, половые железы).',
+    relatedTopicIds: ['intro_tissues', 'digestive'],
   },
 ];
